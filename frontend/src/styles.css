@@ -32,3 +32,5 @@
 .distribution-row meter,.report-table meter{width:100%;height:1rem;accent-color:var(--green)}
 .report-table td:last-child{min-width:70px}#historySize{padding:.4rem;border:1px solid var(--line);border-radius:6px;background:white}
 @media(max-width:760px){.distribution-row{grid-template-columns:1fr 1fr 25px;gap:.5rem;font-size:.75rem}.report-table th,.report-table td{padding:.7rem .25rem;font-size:.7rem}}
+
+.single-accuracy{margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:#f4f8f6}.single-accuracy .eyebrow{margin:0 0 .35rem}.single-accuracy strong{display:block;font-size:1.9rem;color:var(--green)}.single-accuracy p:last-child{margin-bottom:0}

@@ -15,7 +15,7 @@ public class PredictionBatchParser {
     private static final int COLUMN_COUNT = 1 + PredictionRequest.FEATURES.size();
     private final ObjectMapper mapper;
     public PredictionBatchParser(ObjectMapper mapper) {this.mapper=mapper;}
-    public record BatchInput(int row,PredictionRequest request,String error) {}
+    public record BatchInput(int row,PredictionRequest request,String error,String expectedOutcome) {}
     public List<BatchInput> parse(MultipartFile file) {
         if(file==null || file.isEmpty() || file.getSize()>5_000_000) throw bad("Upload a nonempty file up to 5 MB");
         String name=Optional.ofNullable(file.getOriginalFilename()).orElse("").toLowerCase(Locale.ROOT);
@@ -26,26 +26,42 @@ public class PredictionBatchParser {
             else throw bad("Only CSV and XLSX files are supported");
             if(rows.isEmpty()) throw bad("Missing header");
             List<String> headers=rows.get(0).stream().map(PredictionBatchParser::normalizeHeader).toList();
-            if (headers.size() != COLUMN_COUNT || !headers.contains("patientId")
-                || !headers.containsAll(PredictionRequest.FEATURES)) {
-                throw bad("Use patientId and all 13 clinical columns once. Use the CSV template for the column names.");
+            int expectedColumns=COLUMN_COUNT+(headers.contains("class")?1:0);
+            if (headers.size() != expectedColumns || new HashSet<>(headers).size()!=headers.size()
+                || !headers.contains("patientId") || !headers.containsAll(PredictionRequest.FEATURES)) {
+                throw bad("Use patientId and all 13 clinical columns once, with an optional Class column for accuracy.");
             }
             List<BatchInput> result=new ArrayList<>();
             for(int i=1;i<rows.size();i++) {
                 var row=rows.get(i);if(row.stream().allMatch(String::isBlank)) continue;
                 if(result.size()>=MAX_ROWS) throw bad("Maximum 1000 data rows");
+                String expectedOutcome=null;
                 try {
                     if(row.size()>headers.size()) throw new IllegalArgumentException("Too many values");
                     Map<String,Object> values=new LinkedHashMap<>();
                     for(int j=0;j<headers.size();j++) {String value=j<row.size()?row.get(j).trim():"";if(!value.isBlank()) values.put(headers.get(j),value);}
+                    Object label=values.remove("class");
+                    expectedOutcome=expectedOutcome(label);
+                    if(label!=null && expectedOutcome==null) {
+                        result.add(new BatchInput(i+1,null,"Class must be 0 (No CKD) or 1 (CKD), or the corresponding English label",null));
+                        continue;
+                    }
                     if(!values.containsKey("patientId")) throw new IllegalArgumentException("Missing patientId");
-                    result.add(new BatchInput(i+1,mapper.convertValue(values,PredictionRequest.class),null));
-                } catch(IllegalArgumentException ex) {result.add(new BatchInput(i+1,null,"Invalid field value or missing patientId"));}
+                    result.add(new BatchInput(i+1,mapper.convertValue(values,PredictionRequest.class),null,expectedOutcome));
+                } catch(IllegalArgumentException ex) {result.add(new BatchInput(i+1,null,"Invalid field value or missing patientId",expectedOutcome));}
             }
             if(result.isEmpty()) throw bad("The file has no data rows");
             return result;
         } catch(ApiException ex) {throw ex;}
         catch(Exception ex) {throw bad("Invalid CSV or XLSX file");}
+    }
+    private static String expectedOutcome(Object label) {
+        if(label==null) return null;
+        return switch(label.toString().strip().toLowerCase(Locale.ROOT)) {
+            case "0","0.0","no ckd" -> "NORMAL";
+            case "1","1.0","ckd" -> "CKD_RISK";
+            default -> null;
+        };
     }
     private static String normalizeHeader(String header) {
         String name = header.replace("\uFEFF", "").strip().toLowerCase(Locale.ROOT);
@@ -90,7 +106,7 @@ public class PredictionBatchParser {
             DataFormatter format=new DataFormatter(Locale.ROOT);List<List<String>> rows=new ArrayList<>();
             for(int i=0;i<=sheet.getLastRowNum();i++) {
                 Row source=sheet.getRow(i);List<String> row=new ArrayList<>();
-                if(source!=null) {if(source.getLastCellNum()>COLUMN_COUNT) throw bad("Too many columns");for(int j=0;j<source.getLastCellNum();j++) row.add(format.formatCellValue(source.getCell(j)));}
+                if(source!=null) {if(source.getLastCellNum()>COLUMN_COUNT+1) throw bad("Too many columns");for(int j=0;j<source.getLastCellNum();j++) row.add(format.formatCellValue(source.getCell(j)));}
                 rows.add(row);
             }
             return rows;
