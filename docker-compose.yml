@@ -1,0 +1,61 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: --default-time-zone=+00:00
+    environment:
+      MYSQL_DATABASE: ckd_screening
+      MYSQL_USER: ${DB_USERNAME:-ckd}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-ckd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - ckd_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  ai:
+    build: ./ai-service
+    environment:
+      AI_API_KEY: ${AI_API_KEY:-}
+      MODEL_PATH: ${MODEL_PATH:-app/models/best_model.pkl}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+  backend:
+    build: ./Base-BE
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/ckd_screening?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: ${DB_USERNAME:-ckd}
+      DB_PASSWORD: ${DB_PASSWORD:-ckd}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET with at least 32 characters}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@renal.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD before startup}
+      AI_API_URL: http://ai:8000
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_API_PATH: /predict
+      AI_CONNECT_TIMEOUT_MS: ${AI_CONNECT_TIMEOUT_MS:-300}
+      AI_READ_TIMEOUT_MS: ${AI_READ_TIMEOUT_MS:-1500}
+      HEALTH_TIMEOUT_MS: ${HEALTH_TIMEOUT_MS:-3000}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai:
+        condition: service_started
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  ckd_mysql_data:
