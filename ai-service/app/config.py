@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     AI_API_KEY: str = ""
-    MODEL_PATH: str = "app/models/best_random_forest_model.pkl"
+    MODEL_PATH: str = "app/models/best_model.pkl"
     MODEL_VERSION: str = ""
     LOG_LEVEL: str = "INFO"
 

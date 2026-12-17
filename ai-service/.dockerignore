@@ -1,12 +1,6 @@
-tests/
-training/
+.venv
+__pycache__
+.pytest_cache
 .env
-.env.*
-!.env.example
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-.ruff_cache/
-*.egg-info/
-.git/
+training
+tests
