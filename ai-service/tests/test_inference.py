@@ -59,3 +59,31 @@ def test_rejects_wrong_classes():
     model.classes_ = np.array([1, 0])
     with pytest.raises(ValueError, match="Model classes must be"):
         validate_model(model)
+
+
+def test_bundled_pipeline_reproduces_its_held_out_metrics():
+    """Exercise the actual artifact, independently of FakeModel API fixtures."""
+    import hashlib
+    import json
+    from sklearn.metrics import confusion_matrix, f1_score, roc_auc_score
+    from imblearn.pipeline import Pipeline
+    from app.inference import load_model
+
+    root = Path(__file__).resolve().parents[1]
+    artifact = root / 'app/models/best_model.pkl'
+    metadata = json.loads(artifact.with_suffix('.metrics.json').read_text())
+    assert hashlib.sha256(artifact.read_bytes()).hexdigest() == metadata['artifactSha256']
+    data_path = root / 'training/data/new_model.csv'
+    assert hashlib.sha256(data_path.read_bytes()).hexdigest() == metadata['dataset']['sha256']
+    model = load_model(str(artifact))
+    assert isinstance(model, Pipeline)
+    assert list(model.named_steps) == ['imputer', 'smote', 'classifier']
+    data = pd.read_csv(data_path)
+    held_out = data.iloc[metadata['split']['testIndices']]
+    features = held_out[FEATURE_COLUMNS].values
+    actual = held_out['Class'].values
+    predicted = model.predict(features)
+    probability = model.predict_proba(features)[:, 1]
+    assert confusion_matrix(actual, predicted).tolist() == metadata['metrics']['confusion_matrix']
+    assert f1_score(actual, predicted, average='macro') == pytest.approx(metadata['metrics']['f1_macro'])
+    assert roc_auc_score(actual, probability) == pytest.approx(metadata['metrics']['roc_auc'])
