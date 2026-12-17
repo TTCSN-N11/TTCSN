@@ -166,3 +166,11 @@ python -m pytest
 ```
 
 Script chia train/test theo seed 42, stratify 80/20, tối ưu F1-macro bằng CV 5 fold chỉ trên train và đánh giá test riêng. Tệp `best_model.metrics.json` được sinh từ kết quả thực, kèm phiên bản thư viện, chỉ mục test và SHA-256 của dữ liệu/mô hình. Test artifact nạp chính Pipeline và đối chiếu lại ma trận nhầm lẫn/F1/ROC-AUC. Kết quả này chỉ là đánh giá trên bộ dữ liệu nghiên cứu đã bàn giao.
+
+## Nhãn kết quả và Accuracy của batch
+
+Giao diện dùng CKD cho lớp 1 và No CKD cho lớp 0. CSV/XLSX batch nhận thêm cột Class tùy chọn (0, 1, No CKD hoặc CKD). Nhãn này chỉ phục vụ đối chiếu, được loại khỏi payload gửi AI và không đổi dự đoán của mô hình. File không có Class vẫn dùng bình thường.
+
+Cột Accuracy hiển thị 100% nếu dự đoán khớp nhãn đã cung cấp, 0% nếu không khớp, N/A nếu thiếu nhãn hoặc không có kết quả hợp lệ. Accuracy tổng hợp = số dự đoán đúng / số dự đoán thành công có nhãn; các dòng lỗi hoặc không có nhãn không nằm trong mẫu số. Chỉ số này không phải prediction confidence. Xuất CSV batch có cả classification, expectedClassification và accuracyPercent.
+
+Dự đoán đơn cũng có ô Reference label tùy chọn và mục Accuracy trên thẻ kết quả. Nhãn đối chiếu chỉ dùng trong giao diện, không được gửi vào AI; không có nhãn thật thì hiển thị N/A. Nhãn đối chiếu được giữ khi xem chi tiết trong cùng phiên giao diện, không lưu vào DB và bị xóa khi đăng xuất/tải lại trang.

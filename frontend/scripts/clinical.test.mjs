@@ -20,6 +20,11 @@ test('The form and CSV template use the same 13 model inputs',()=>{
 test('All values are sent with their clinical types, including zeros',()=>{
  assert.deepEqual(measurementsFromForm(formWithMeasurements()),measurements);
 });
+test('A reference label is never included among the AI inputs',()=>{
+ const form=formWithMeasurements();form.set('referenceOutcome','CKD_RISK');
+ assert.deepEqual(measurementsFromForm(form),measurements);
+ assert.equal(Object.keys(measurementsFromForm(form)).length,13);
+});
 test('Missing and invalid measurements are rejected by field',()=>{
  const form=formWithMeasurements();
  form.delete('hemo');
