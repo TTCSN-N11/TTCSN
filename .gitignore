@@ -18,3 +18,8 @@ __pycache__/
 *.zip
 *.tar.gz
 *.docx
+
+# Root-level dataset exports; canonical training data stays in ai-service
+/new_model.csv
+/test_seed42.csv
+/test_seed42.metadata.json
