@@ -1,0 +1,171 @@
+{
+  "modelVersion": "best_model",
+  "modelType": "imblearn.pipeline.Pipeline",
+  "pipelineSteps": [
+    "imputer",
+    "smote",
+    "classifier"
+  ],
+  "features": [
+    "Bp",
+    "Sg",
+    "Al",
+    "Su",
+    "Rbc",
+    "Bu",
+    "Sc",
+    "Sod",
+    "Pot",
+    "Hemo",
+    "Wbcc",
+    "Rbcc",
+    "Htn"
+  ],
+  "encoding": {
+    "Rbc": {
+      "normal": 1,
+      "abnormal": 0
+    },
+    "Htn": {
+      "yes": 1,
+      "no": 0
+    },
+    "Class": {
+      "CKD_RISK": 1,
+      "NORMAL": 0
+    }
+  },
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall_ckd": 1.0,
+    "specificity": 1.0,
+    "f1_macro": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        30,
+        0
+      ],
+      [
+        0,
+        50
+      ]
+    ]
+  },
+  "crossValidation": {
+    "folds": 5,
+    "f1_macro": 0.989850922047097,
+    "trials": 30,
+    "bestParams": {
+      "n_estimators": 350,
+      "max_depth": 7,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": "log2",
+      "class_weight": "balanced"
+    }
+  },
+  "dataset": {
+    "totalRows": 400,
+    "trainRows": 320,
+    "testRows": 80,
+    "sha256": "7ea30b43648dee6a32b5e77913d4b5fef2ae49c84c484495787bffe7c10c6594"
+  },
+  "split": {
+    "seed": 42,
+    "stratified": true,
+    "testIndices": [
+      342,
+      204,
+      233,
+      366,
+      120,
+      29,
+      399,
+      219,
+      216,
+      115,
+      224,
+      74,
+      102,
+      236,
+      357,
+      85,
+      28,
+      291,
+      26,
+      164,
+      159,
+      251,
+      302,
+      186,
+      270,
+      248,
+      352,
+      324,
+      2,
+      379,
+      142,
+      70,
+      43,
+      199,
+      35,
+      374,
+      237,
+      61,
+      50,
+      151,
+      197,
+      217,
+      340,
+      287,
+      27,
+      271,
+      390,
+      65,
+      12,
+      349,
+      91,
+      307,
+      169,
+      83,
+      136,
+      371,
+      127,
+      308,
+      154,
+      133,
+      58,
+      150,
+      380,
+      264,
+      338,
+      189,
+      337,
+      341,
+      230,
+      170,
+      356,
+      107,
+      184,
+      321,
+      394,
+      128,
+      353,
+      44,
+      171,
+      298
+    ]
+  },
+  "artifactSha256": "ffce579c908aebe38b450d9839de553666f65facfe828733b5f8db09a8f0cc09",
+  "libraryVersions": {
+    "scikit-learn": "1.6.1",
+    "imbalanced-learn": "0.12.4",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "joblib": "1.4.2",
+    "optuna": "5.1.0"
+  },
+  "trainedAt": "2026-12-17T11:00:38.991408+00:00"
+}
