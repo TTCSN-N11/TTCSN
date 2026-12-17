@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Patient records and AI-assisted chronic kidney disease risk screening">
+<title>Renal Insight — CKD screening</title><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<section id="authView" class="auth-shell">
+ <div class="brand-panel"><a class="brand" href="#"><span class="brand-mark">R</span>Renal Insight</a><div class="brand-copy"><p class="eyebrow">Kidney health workspace</p><h1>Earlier signals.<br><em>Better decisions.</em></h1><p>A shared space for patients and clinicians to record measurements, review screening results and follow their history.</p></div><div class="trust-note"><span>✦</span><p><strong>Screening support only</strong><br>Results do not replace a specialist diagnosis.</p></div></div>
+ <main class="auth-card"><div class="mobile-brand"><span class="brand-mark">R</span>Renal Insight</div><p class="eyebrow">Welcome</p><h2 id="authTitle">Sign in</h2><p class="muted" id="authSubtitle">Continue to your kidney health workspace.</p>
+ <form id="authForm">
+ <label id="nameField" class="hidden">Full name<input name="fullName" autocomplete="name" maxlength="120"></label>
+ <label id="typeField" class="hidden">Account type<select name="userType"><option value="PATIENT">Patient</option><option value="DOCTOR">Doctor — admin approval required</option></select><small id="typeNote">Patients can sign in immediately.</small></label>
+ <label>Email address<input name="email" type="email" autocomplete="username" required maxlength="255"></label>
+ <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required><small id="passwordHint" class="hidden">At least 8 characters, including an uppercase letter and a digit.</small></label>
+ <p id="authError" class="form-error" role="alert"></p><button class="primary wide" id="authSubmit" type="submit"><span id="authAction">Sign in</span><span>→</span></button>
+ </form><button class="text-button" id="authToggle">Need an account? Create one</button></main>
+</section>
+<div id="appView" class="app-shell hidden">
+ <aside class="sidebar"><a class="brand dark" href="#"><span class="brand-mark">R</span>Renal Insight</a><nav id="navigation" aria-label="Main navigation"></nav><div class="sidebar-bottom"><div class="profile"><span class="avatar" id="avatar">R</span><div><strong id="userName"></strong><small id="userEmail"></small><small id="userRole"></small></div></div><p class="account-id" id="accountId"></p><button class="logout" id="logout">Sign out</button></div></aside>
+ <main class="main-content"><header class="topbar"><button id="menuButton" class="menu-button" aria-label="Open navigation">☰</button><div><p class="eyebrow">Renal health workspace</p><h2 id="pageTitle">Overview</h2></div><span id="roleBadge" class="status completed"></span></header><div id="content" tabindex="-1"></div><footer class="app-footer">AI-assisted screening · Always review results with a qualified clinician.</footer></main>
+</div>
+<script src="config.js"></script>
+<script type="module" src="./app.js"></script>
+</body></html>
