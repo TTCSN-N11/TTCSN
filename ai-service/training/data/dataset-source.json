@@ -1,0 +1,33 @@
+{
+  "file": "new_model.csv",
+  "downloadedOn": "2026-12-17",
+  "downloadUrl": "https://huggingface.co/spaces/Maharani/chronic-kidney-disease/resolve/main/new_model.csv",
+  "sourceType": "Public mirror; Kaggle download for trnvnsn/data-ttcsn returned HTTP 403.",
+  "notebookReference": "/kaggle/input/datasets/trnvnsn/data-ttcsn/new_model.csv",
+  "rows": 400,
+  "features": [
+    "Bp",
+    "Sg",
+    "Al",
+    "Su",
+    "Rbc",
+    "Bu",
+    "Sc",
+    "Sod",
+    "Pot",
+    "Hemo",
+    "Wbcc",
+    "Rbcc",
+    "Htn"
+  ],
+  "target": "Class",
+  "classCounts": {
+    "1": 250,
+    "0": 150
+  },
+  "rootCopy": "../../../new_model.csv",
+  "downloadSha256": "4cc5fd2bba4a711838437db1f1920aaa69e803f49702d00386a068033e54208c",
+  "trainingCopySha256": "7ea30b43648dee6a32b5e77913d4b5fef2ae49c84c484495787bffe7c10c6594",
+  "verification": "Downloaded and existing training CSV contents match exactly after normalizing line endings. Training copy preserves its original CRLF serialization.",
+  "removed": "Previously downloaded 24-feature UCI raw dataset directory."
+}
