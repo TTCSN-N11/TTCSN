@@ -25,9 +25,9 @@
     "1": 250,
     "0": 150
   },
-  "rootCopy": "../../../new_model.csv",
   "downloadSha256": "4cc5fd2bba4a711838437db1f1920aaa69e803f49702d00386a068033e54208c",
   "trainingCopySha256": "7ea30b43648dee6a32b5e77913d4b5fef2ae49c84c484495787bffe7c10c6594",
   "verification": "Downloaded and existing training CSV contents match exactly after normalizing line endings. Training copy preserves its original CRLF serialization.",
-  "removed": "Previously downloaded 24-feature UCI raw dataset directory."
+  "removed": "Previously downloaded 24-feature UCI raw dataset directory.",
+  "trainingCopy": "new_model.csv"
 }
