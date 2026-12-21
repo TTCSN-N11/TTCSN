@@ -37,3 +37,4 @@ def verify_api_key(
             detail="Invalid or missing API key",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
